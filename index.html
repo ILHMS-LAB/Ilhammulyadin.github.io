@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portofolio — Muhamad Ilham Mulyadin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<noscript><style>.pre{opacity:1!important}</style></noscript>
+<style>
+  :root{ --accent:#f0e083; --ink:#222; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#101114}
+  body{font-family:'Montserrat',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+
+  /* ===== Panggung =====
+     Latar bersih + 26 layer transparan (hasil potongan dari gambar asli).
+     Saat diam, gabungannya identik dengan gambar portofolio asli. */
+  #stage{position:relative;width:100%;max-width:1440px;aspect-ratio:1440/2048;margin:0 auto;overflow:hidden;isolation:isolate;background:#fff}
+  /* latar 2 lapis untuk parallax (tepi sengaja lebih lebar dari kanvas) */
+  .bgl{position:absolute;display:block;max-width:none;height:auto;user-select:none;-webkit-user-drag:none;
+       will-change:transform;animation:plate-in .7s ease-out both}
+  #sky  {left:-4.1667%;top:-2.9297%;width:108.3333%;z-index:0}
+  #grass{left:-4.8611%;top:79.3945%;width:109.7222%;z-index:1}
+  @keyframes plate-in{from{opacity:0}to{opacity:1}}
+
+  .tile{position:absolute;pointer-events:none;user-select:none;-webkit-user-drag:none;
+        transform-origin:50% 50%;
+        transition:transform .38s cubic-bezier(.34,1.56,.64,1),filter .3s ease}
+  .tile.pre{opacity:0}
+
+  /* ===== Animasi masuk (pop-up) ===== */
+  @keyframes a-drop  {from{opacity:0;transform:translateY(-28px) scale(.96)}}
+  @keyframes a-pop   {0%{opacity:0;transform:translateY(24px) scale(.5);filter:blur(10px)}
+                      55%{opacity:1;transform:scale(1.07);filter:blur(0)}
+                      100%{transform:none}}
+  @keyframes a-bounce{0%{opacity:0;transform:scale(0) rotate(-30deg)}
+                      60%{opacity:1;transform:scale(1.22) rotate(6deg)}
+                      80%{transform:scale(.94) rotate(-2deg)}
+                      100%{transform:none}}
+  @keyframes a-rise  {from{opacity:0;transform:translateY(36px)}}
+  @keyframes a-tv    {0%{opacity:0;transform:translateY(120px) scale(.86)}
+                      60%{opacity:1;transform:translateY(-12px) scale(1.02)}
+                      100%{transform:none}}
+  @keyframes a-slide {from{opacity:0;transform:translateX(60px)}}
+  @keyframes a-draw  {from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+  @keyframes a-fade  {from{opacity:0}}
+  @keyframes a-flip  {0%{opacity:0;transform:perspective(900px) rotateX(-95deg) translateY(12%)}
+                      18%{opacity:1}
+                      62%{transform:perspective(900px) rotateX(11deg)}
+                      82%{transform:perspective(900px) rotateX(-4deg)}
+                      100%{transform:perspective(900px) rotateX(0deg)}}
+  .tile.in.a-drop  {animation:a-drop   .65s cubic-bezier(.22,1,.36,1) backwards}
+  .tile.in.a-pop   {animation:a-pop    .95s cubic-bezier(.22,1,.36,1) backwards}
+  .tile.in.a-bounce{animation:a-bounce .8s  ease-out backwards}
+  .tile.in.a-rise  {animation:a-rise   .8s  cubic-bezier(.22,1,.36,1) backwards}
+  .tile.in.a-tv    {animation:a-tv     1.05s cubic-bezier(.3,1.15,.4,1) backwards}
+  .tile.in.a-slide {animation:a-slide  .75s cubic-bezier(.22,1,.36,1) backwards}
+  .tile.in.a-flip  {animation:a-flip   1.35s ease-in-out backwards}
+  .tile.in.a-fade  {animation:a-fade   .9s ease-out backwards}
+  .tile.in.a-draw  {animation:a-draw   1s   cubic-bezier(.65,0,.35,1) backwards}
+
+  /* ===== Idle: judul awan melayang pelan ===== */
+  @keyframes float-title{0%,100%{transform:translate3d(0,0,0) rotate(0deg)}
+                         35%{transform:translate3d(.5%,-2.4%,0) rotate(-.45deg)}
+                         70%{transform:translate3d(-.4%,-1%,0) rotate(.35deg)}}
+  .tile.idle{animation:float-title 8s ease-in-out infinite}
+
+  /* ===== Animasi hover ===== */
+  .t-icon.hv {transform:translateY(-9px) scale(1.2) rotate(-7deg);filter:drop-shadow(0 12px 10px rgba(0,0,0,.35))}
+  .t-tv.hv   {transform:translateY(-5px) scale(1.035) rotate(-1deg);filter:drop-shadow(0 20px 18px rgba(0,0,0,.35))}
+  .t-exp.hv  {transform:translateX(14px);filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))}
+  .t-link.hv {transform:translateY(-4px) scale(1.07);filter:drop-shadow(0 0 8px rgba(240,224,131,.95)) drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+  .t-title.hv{transform:translateY(-10px) scale(1.045);filter:drop-shadow(0 16px 18px rgba(255,255,255,.5))}
+  .t-about.hv{transform:translateY(-6px) scale(1.05) rotate(-1.6deg);filter:drop-shadow(0 10px 10px rgba(0,0,0,.25))}
+  .t-shadow.hv{transform:scale(1.05)}
+  .t-block.hv{transform:translateY(-5px) scale(1.015);filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+
+  /* ===== Titik interaktif (transparan di atas gambar) ===== */
+  .hs{position:absolute;display:block;padding:0;margin:0;border:0;background:transparent;border-radius:8px;
+      cursor:pointer;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;text-decoration:none;z-index:100}
+  .hs::before{content:"";position:absolute;inset:-3px}
+  .hs:focus-visible{outline:2px solid var(--ink);outline-offset:2px;background:rgba(240,224,131,.3)}
+  .hs.zone{cursor:default}
+  .hs.glow{border-radius:28px}
+  .hs.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .35s;pointer-events:none;
+    background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.9),rgba(255,255,255,0) 55%);
+    mix-blend-mode:soft-light}
+  .hs.glow:hover::after,.hs.glow.active::after{opacity:1}
+  .show-hs .hs{outline:2px dashed rgba(34,34,34,.7);outline-offset:1px;background:rgba(240,224,131,.22)}
+
+  /* ===== Kartu info ===== */
+  #card{position:absolute;z-index:200;display:none;pointer-events:none;width:max-content;max-width:min(290px,92%);
+    background:var(--accent);color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:11px 14px 12px;
+    box-shadow:0 10px 28px rgba(0,0,0,.28);animation:pop .16s ease-out both}
+  @keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}}
+  #card .t{font-weight:700;font-size:14px;line-height:1.3}
+  #card .s{font-weight:500;font-size:12.5px;line-height:1.4;margin-top:2px}
+  #card .m{font-weight:600;font-size:11px;letter-spacing:.04em;margin-top:6px;opacity:.75}
+  #card .h{font-weight:600;font-size:11px;margin-top:7px;padding-top:6px;border-top:1.5px dashed rgba(34,34,34,.45)}
+  #card div:empty{display:none}
+
+  /* ===== Toast & tombol ===== */
+  #toast{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:50;background:var(--ink);color:#fff;
+    font-size:13px;font-weight:600;padding:10px 16px;border-radius:999px;max-width:92vw;text-align:center;
+    display:none;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  #toast.on{display:block;animation:toastin .25s ease-out both}
+  @keyframes toastin{from{opacity:0;margin-bottom:-14px}to{opacity:1;margin-bottom:0}}
+  #bar{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  #bar button{font:600 12.5px/1 'Montserrat',system-ui,sans-serif;background:var(--accent);color:var(--ink);
+    border:2px solid var(--ink);border-radius:999px;padding:11px 15px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);
+    transition:transform .2s}
+  #bar button:hover{transform:translateY(-2px)}
+  #hint[aria-pressed="true"]{background:var(--ink);color:var(--accent)}
+  canvas.tile{display:block}
+
+  @media (prefers-reduced-motion:reduce){
+    .tile.pre{opacity:1}
+    .tile.in,.tile.idle,.bgl,#card{animation:none!important}
+    .tile{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<main id="stage">
+  <img id="sky"   class="bgl" src="layers/sky.webp"   width="1560" height="1760" draggable="false" alt="">
+  <img id="grass" class="bgl" src="layers/grass.webp" width="1580" height="562"  draggable="false"
+       alt="Portofolio — About Me, Muhamad Ilham Mulyadin, mahasiswa Desain Komunikasi Visual Universitas Muhammadiyah Tangerang">
+  <div id="card" role="tooltip"><div class="t"></div><div class="s"></div><div class="m"></div><div class="h"></div></div>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="bar">
+  <button id="replay" type="button">↻ Ulangi animasi</button>
+  <button id="hint" type="button" aria-pressed="false">Tampilkan titik interaktif</button>
+</div>
+
+<script>
+/* =========================================================
+   LAYER: potongan transparan dari gambar asli (px pada gambar 1440 × 2048)
+   n=nama, f=file, x/y/w/h=posisi, g=grup animasi, i=urutan, a=animasi masuk, kind=animasi hover
+   ========================================================= */
+const IMG_W = 1440, IMG_H = 2048;
+const TILES = [{"n":"handle","f":"handle.webp","x":100,"y":100,"w":68,"h":15,"g":"top","i":0,"a":"a-drop","kind":"t-link","z":5},{"n":"name","f":"name.webp","x":628,"y":102,"w":185,"h":16,"g":"top","i":1,"a":"a-drop","kind":"t-link","z":4},{"n":"emailtop","f":"emailtop.webp","x":1121,"y":102,"w":220,"h":16,"g":"top","i":2,"a":"a-drop","kind":"t-link","z":11},{"n":"title","f":"title.webp","x":299,"y":452,"w":842,"h":210,"g":"hero","i":0,"a":"a-pop","kind":"t-title","z":2},{"n":"about","f":"about.webp","x":350,"y":968,"w":739,"h":198,"g":"hero","i":1,"a":"a-flip","kind":"t-about","z":3},{"n":"hi","f":"hi.webp","x":95,"y":1284,"w":199,"h":44,"g":"bio","i":0,"a":"a-rise","kind":"t-block","z":7},{"n":"bio","f":"bio.webp","x":95,"y":1332,"w":367,"h":130,"g":"bio","i":1,"a":"a-rise","kind":"t-block","z":6},{"n":"eduh","f":"eduh.webp","x":94,"y":1525,"w":134,"h":33,"g":"bio","i":2,"a":"a-rise","kind":"t-block","z":16},{"n":"edu1","f":"edu1.webp","x":95,"y":1567,"w":216,"h":27,"g":"bio","i":3,"a":"a-rise","kind":"t-block","z":25},{"n":"edu2","f":"edu2.webp","x":95,"y":1602,"w":195,"h":28,"g":"bio","i":4,"a":"a-rise","kind":"t-block","z":26},{"n":"swh","f":"swh.webp","x":98,"y":1696,"w":175,"h":51,"g":"sw","i":0,"a":"a-rise","kind":"t-block","z":17},{"n":"tvs","f":"tvs.webp","x":318,"y":1957,"w":786,"h":55,"g":"tv","i":0,"a":"a-fade","kind":"t-shadow","z":10},{"n":"tvp","f":"tvp.webp","x":572,"y":1618,"w":279,"h":202,"g":"tv","i":3,"a":"a-pop","kind":"t-tv","z":12},{"n":"tvf","f":"tvf.webp","x":551,"y":1589,"w":320,"h":395,"g":"tv","i":0,"a":"a-tv","kind":"t-tv","z":15},{"n":"exph","f":"exph.webp","x":977,"y":1270,"w":244,"h":69,"g":"exp","i":0,"a":"a-slide","kind":"t-block","z":8},{"n":"line","f":"line.webp","x":977,"y":1355,"w":12,"h":237,"g":"exp","i":1,"a":"a-draw","kind":"t-none","z":23},{"n":"exp1","f":"exp1.webp","x":1010,"y":1357,"w":279,"h":52,"g":"exp","i":2,"a":"a-slide","kind":"t-exp","z":24},{"n":"exp2","f":"exp2.webp","x":1011,"y":1430,"w":327,"h":51,"g":"exp","i":3,"a":"a-slide","kind":"t-exp","z":27},{"n":"exp3","f":"exp3.webp","x":1011,"y":1510,"w":155,"h":53,"g":"exp","i":4,"a":"a-slide","kind":"t-exp","z":28},{"n":"exp4","f":"exp4.webp","x":1010,"y":1580,"w":133,"h":33,"g":"exp","i":5,"a":"a-slide","kind":"t-exp","z":29},{"n":"conh","f":"conh.webp","x":975,"y":1697,"w":106,"h":33,"g":"con","i":0,"a":"a-rise","kind":"t-block","z":18},{"n":"mailic","f":"mailic.webp","x":975,"y":1737,"w":45,"h":45,"g":"con","i":1,"a":"a-bounce","kind":"t-icon","z":19},{"n":"mailtx","f":"mailtx.webp","x":1032,"y":1752,"w":309,"h":20,"g":"con","i":2,"a":"a-rise","kind":"t-link","z":22},{"n":"waic","f":"waic.webp","x":977,"y":1789,"w":43,"h":44,"g":"con","i":3,"a":"a-bounce","kind":"t-icon","z":20},{"n":"watx","f":"watx.webp","x":1031,"y":1798,"w":217,"h":22,"g":"con","i":4,"a":"a-rise","kind":"t-link","z":21},{"n":"canva","f":"canva.webp","x":99,"y":1765,"w":65,"h":61,"g":"sw","i":1,"a":"a-bounce","kind":"t-icon","z":33},{"n":"ai","f":"ai.webp","x":164,"y":1763,"w":80,"h":66,"g":"sw","i":2,"a":"a-bounce","kind":"t-icon","z":33},{"n":"ps","f":"ps.webp","x":244,"y":1764,"w":79,"h":65,"g":"sw","i":3,"a":"a-bounce","kind":"t-icon","z":33},{"n":"cc","f":"cc.webp","x":323,"y":1763,"w":73,"h":66,"g":"sw","i":4,"a":"a-bounce","kind":"t-icon","z":33}];
+
+/* =========================================================
+   TITIK INTERAKTIF (klik / kartu info). t = layer yang ikut beranimasi saat di-hover
+   Mau tambah link atau ubah isi kartu? Edit daftar ini.
+   ========================================================= */
+const EMAIL = 'Ilhammulyadin209@gmail.com';
+const WA_NUMBER_LOCAL = '0881024120396';
+const WA_LINK = 'https://wa.me/62881024120396';
+
+const HOTSPOTS = [
+  { id:'handle', of:['handle'], pad:6, t:['handle'], label:'Salin handle @UD1.NN',
+    title:'@UD1.NN', sub:'Handle media sosial', hint:'Klik untuk menyalin', copy:'@UD1.NN', toast:'Handle disalin: @UD1.NN' },
+  { id:'email-top', of:['emailtop'], pad:6, t:['emailtop'], label:'Kirim email', href:'mailto:'+EMAIL,
+    title:EMAIL, sub:'Email', hint:'Klik untuk menyalin & membuka email', copy:EMAIL, toast:'Email disalin: '+EMAIL },
+  { id:'about', of:['about'], pad:4, kind:'zone', t:['about'], label:'About Me' },
+  { id:'bio', of:['hi','bio'], pad:6, kind:'zone', t:['hi','bio'], label:'Tentang saya' },
+  { id:'edu-umt', of:['edu1'], pad:4, t:['edu1'], label:'Pendidikan: DKV',
+    title:'Universitas Muhammadiyah Tangerang', sub:'DKV — Desain Komunikasi Visual', meta:'2023 – Now' },
+  { id:'edu-smk', of:['edu2'], pad:4, t:['edu2'], label:'Pendidikan: MultiMedia',
+    title:'SMK Citra Nusantara', sub:'MultiMedia', meta:'2023' },
+  { id:'sw-canva', of:['canva'], pad:-5, t:['canva'], label:'Canva',             title:'Canva',             sub:'Software yang saya gunakan' },
+  { id:'sw-ai',    of:['ai'],    pad:-5, t:['ai'],    label:'Adobe Illustrator', title:'Adobe Illustrator', sub:'Software yang saya gunakan' },
+  { id:'sw-ps',    of:['ps'],    pad:-5, t:['ps'],    label:'Adobe Photoshop',   title:'Adobe Photoshop',   sub:'Software yang saya gunakan' },
+  { id:'sw-cc',    of:['cc'],    pad:-5, t:['cc'],    label:'CapCut',            title:'CapCut',            sub:'Software yang saya gunakan' },
+  { id:'tv', x:592, y:1630, w:238, h:168, kind:'glow', t:['tvf','tvp','tvs'], label:'Foto profil',
+    title:'Muhamad Ilham Mulyadin', sub:'Mahasiswa Desain Komunikasi Visual', meta:'Universitas Muhammadiyah Tangerang' },
+  /* Experience — tambahkan  href:'https://…'  bila ingin kartu mengarah ke link proyek */
+  { id:'exp1', of:['exp1'], pad:6, t:['exp1'], label:'Pengalaman: Creative Atelier',
+    title:'Creative Atelier', sub:'Mengelola Konten & Media Sosial (tiktok)', meta:'2025 – Now' },
+  { id:'exp2', of:['exp2'], pad:6, t:['exp2'], label:'Pengalaman: Ocean Deep',
+    title:'Ocean Deep', sub:'Membuat Social post & Video Campaign Brand', meta:'2026' },
+  { id:'exp3', of:['exp3'], pad:6, t:['exp3'], label:'Pengalaman: KKN Desa Legok',
+    title:'KKN Desa Legok', sub:'Koordinator Divisi PDD', meta:'2026' },
+  { id:'exp4', of:['exp4'], pad:6, t:['exp4'], label:'Pengalaman: Projek Perkuliahan',
+    title:'Projek Perkuliahan', meta:'2023 – Now' },
+  { id:'contact-mail', of:['mailic','mailtx'], pad:5, t:['mailic','mailtx'], label:'Kirim email', href:'mailto:'+EMAIL,
+    title:EMAIL, sub:'Email', hint:'Klik untuk menyalin & membuka email', copy:EMAIL, toast:'Email disalin: '+EMAIL },
+  { id:'contact-wa', of:['waic','watx'], pad:5, t:['waic','watx'], label:'Chat WhatsApp', href:WA_LINK, newTab:true,
+    title:'WhatsApp', sub:WA_NUMBER_LOCAL, hint:'Klik untuk chat di WhatsApp ↗' }
+];
+
+// posisi titik interaktif dihitung otomatis dari posisi layer (of) + padding
+HOTSPOTS.forEach(h => {
+  if(!h.of) return;
+  const bx = h.of.map(n => TILES.find(t => t.n === n));
+  const x0 = Math.min(...bx.map(b => b.x)), y0 = Math.min(...bx.map(b => b.y));
+  const x1 = Math.max(...bx.map(b => b.x + b.w)), y1 = Math.max(...bx.map(b => b.y + b.h));
+  const p = h.pad || 0;
+  h.x = x0 - p; h.y = y0 - p; h.w = x1 - x0 + 2*p; h.h = y1 - y0 + 2*p;
+});
+
+/* =========================================================
+   MESIN (tidak perlu diubah)
+   ========================================================= */
+const stage = document.getElementById('stage');
+const card  = document.getElementById('card');
+const toastEl = document.getElementById('toast');
+const hintBtn = document.getElementById('hint');
+const pct = (v, total) => (v / total * 100).toFixed(4) + '%';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- layer ---------- */
+const tileEl = {};
+const sky = document.getElementById('sky'), grass = document.getElementById('grass');
+const CLOUD_M = 80;                     // ruang ekstra di sekeliling judul agar awan bisa terdorong keluar
+let cloud = null;                       // diisi bila WebGL tersedia
+TILES.forEach(t => {
+  let im, pad = 0;
+  if(t.n === 'title' && !reduce){ pad = CLOUD_M; im = makeCloud(t); }
+  else {
+    im = new Image();
+    im.src = 'layers/' + t.f;
+    im.alt = ''; im.draggable = false;
+  }
+  im.setAttribute('aria-hidden', 'true');
+  im.className = `tile pre ${t.a} ${t.kind}`;
+  im.style.left = pct(t.x - pad, IMG_W); im.style.top = pct(t.y - pad, IMG_H);
+  im.style.width = pct(t.w + 2*pad, IMG_W); im.style.height = pct(t.h + 2*pad, IMG_H);
+  im.style.zIndex = t.z;
+  im.dataset.g = t.g; im.dataset.i = t.i;
+  if(t.n === 'title') im.dataset.idle = '1';
+  im.addEventListener('animationend', e => {
+    if(e.animationName === 'float-title') return;
+    im.classList.remove('in'); im.style.animationDelay = '';
+    if(im.dataset.idle && !reduce) im.classList.add('idle');
+  });
+  tileEl[t.n] = im;
+  stage.appendChild(im);
+});
+
+/* =========================================================
+   AWAN TERSAPU — judul "Portofolio" dirender WebGL.
+   Kursor = kuas SOFT bulat dengan flow 80%: sekali lewat awan hampir hilang,
+   lalu terbentuk lagi pelan-pelan. Hanya berlaku di judul.
+   ========================================================= */
+function makeCloud(t){
+  const cv = document.createElement('canvas');
+  cv.width = t.w + 2*CLOUD_M; cv.height = t.h + 2*CLOUD_M;
+  const img = new Image();
+  img.onload = () => {
+    if(!initCloudGL(cv, img, t)){
+      const c2 = cv.getContext('2d');           // cadangan: gambar statis
+      if(c2) c2.drawImage(img, CLOUD_M, CLOUD_M);
+    }
+  };
+  img.src = 'layers/' + t.f;
+  return cv;
+}
+
+function initCloudGL(cv, img, t){
+  // uji dulu di kanvas sementara agar kanvas asli tetap bisa dipakai 2D bila gagal
+  try{
+    const g = document.createElement('canvas').getContext('webgl');
+    if(!g) return false;
+    g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, img);
+    if(g.getError()) return false;
+  }catch(e){ return false; }
+
+  const gl = cv.getContext('webgl', { premultipliedAlpha:true, alpha:true, antialias:false });
+  if(!gl) return false;
+  const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  let prog;
+  try{
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, `
+      precision highp float;
+      uniform sampler2D uTex; uniform sampler2D uMask;
+      uniform vec2 uSize; uniform vec2 uTile; uniform float uM; uniform float uT; uniform float uW;
+      // getaran halus seperti awan yang berombak: dua lapis gelombang bergerak terus
+      vec2 wob(vec2 p){
+        float t = uT;
+        vec2 a = vec2(sin(p.y*0.030 + t*1.25) + 0.6*sin(p.x*0.017 - t*0.85 + p.y*0.011),
+                      cos(p.x*0.026 + t*1.05) + 0.6*sin(p.y*0.019 + t*0.70 - p.x*0.013));
+        vec2 b = vec2(sin(p.y*0.085 - t*2.10 + p.x*0.030), cos(p.x*0.078 + t*1.80 - p.y*0.040));
+        return a * 2.2 + b * 1.0;
+      }
+      void main(){
+        vec2 p = vec2(gl_FragCoord.x, uSize.y - gl_FragCoord.y);
+        // wiggle konstan + "napas" kecil
+        vec2 ctr = uSize * 0.5;
+        vec2 sp = ctr + (p - ctr) * (1.0 + 0.008 * sin(uT * 0.9) * uW);
+        sp += wob(p) * uW;
+        vec2 uv = (sp - vec2(uM)) / uTile;
+        vec4 c = vec4(0.0);
+        if(uv.x >= 0.0 && uv.x <= 1.0 && uv.y >= 0.0 && uv.y <= 1.0) c = texture2D(uTex, uv);
+        // bagian yang tersapu kuas memudar sebanding dengan banyaknya sapuan (flow); tepi sedikit berombak seperti uap awan
+        float m = texture2D(uMask, p / uSize).r;
+        float n = 0.5 + 0.25 * (sin(p.x*0.045 + uT*0.7) + sin(p.y*0.052 - uT*0.5 + p.x*0.020));
+        float e = clamp(m * (0.82 + 0.36 * n), 0.0, 1.0);
+        gl_FragColor = c * (1.0 - e);
+      }`));
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+  }catch(e){ return false; }
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+  const U = n => gl.getUniformLocation(prog, n);
+  gl.uniform1i(U('uTex'), 0);
+  gl.uniform2f(U('uSize'), cv.width, cv.height);
+  gl.uniform2f(U('uTile'), t.w, t.h);
+  gl.uniform1f(U('uM'), CLOUD_M);
+  gl.viewport(0, 0, cv.width, cv.height);
+
+  // posisi kursor dalam koordinat gambar (1440 × 2048) → koordinat kanvas
+  // peta "tersapu": kuas bulat di posisi kursor, memudar pelan sehingga awan terbentuk lagi
+  const BRUSH = 92;            // radius kuas (px gambar)
+  const FLOW = 0.80;           // flow 80%: tiap stempel menambah 80% — satu sapuan sudah menghapus hampir penuh
+  const SPACING = BRUSH * 0.5; // jarak antar stempel = 25% diameter (seperti Photoshop)
+  const MS = 0.5, DECAY = 0.30; // skala peta, kecepatan awan pulih (/detik)
+  const mw = Math.ceil(cv.width * MS), mh = Math.ceil(cv.height * MS);
+  const mf = new Float32Array(mw * mh), mu = new Uint8Array(mw * mh);
+  gl.activeTexture(gl.TEXTURE1);
+  const maskTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, maskTex);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const upload = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, mw, mh, 0, gl.LUMINANCE, gl.UNSIGNED_BYTE, mu);
+  upload();
+  gl.uniform1i(U('uMask'), 1);
+  gl.activeTexture(gl.TEXTURE0);
+
+  const st = { cx:0, cy:0, has:false, last:null, acc:0, dirty:false, vis:true, born:performance.now(), prev:performance.now() };
+  // stempel kuas SOFT (hardness 0%): tengah paling pekat, memudar halus ke tepi; menumpuk lewat flow
+  const stamp = (cx, cy, rad, flow) => {
+    const x = cx * MS, y = cy * MS, r = rad * MS;
+    const x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(mw - 1, Math.ceil(x + r));
+    const y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(mh - 1, Math.ceil(y + r));
+    for(let j = y0; j <= y1; j++) for(let i = x0; i <= x1; i++){
+      const d = Math.hypot(i + 0.5 - x, j + 0.5 - y) / r;
+      if(d >= 1) continue;
+      const q = 1 - d * d, a = flow * q * q;
+      const k = j * mw + i; mf[k] += (1 - mf[k]) * a;
+    }
+    st.dirty = true;
+  };
+  const draw = (now) => {
+    const age = Math.min(1, (now - st.born) / 2200);            // wiggle masuk perlahan di 2 detik pertama
+    gl.uniform1f(U('uT'), (now - st.born) / 1000);
+    gl.uniform1f(U('uW'), age * age * (3 - 2 * age));
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  const loop = (now) => {
+    const dt = Math.min(0.05, (now - st.prev) / 1000); st.prev = now;
+    if(st.vis){
+      if(st.has){
+        if(!st.last){ stamp(st.cx, st.cy, BRUSH, FLOW); st.last = { x: st.cx, y: st.cy }; st.acc = 0; }
+        else {
+          const dx = st.cx - st.last.x, dy = st.cy - st.last.y, d = Math.hypot(dx, dy);
+          if(d > 0){
+            const ux = dx / d, uy = dy / d; let s = SPACING - st.acc;
+            while(s <= d){ stamp(st.last.x + ux * s, st.last.y + uy * s, BRUSH, FLOW); s += SPACING; }
+            st.acc = SPACING - (s - d);
+            st.last = { x: st.cx, y: st.cy };
+          }
+        }
+      } else st.last = null;
+      if(st.dirty){
+        let any = false; const dec = DECAY * dt;
+        for(let i = 0; i < mf.length; i++){
+          let v = mf[i];
+          if(v > 0){ v -= dec; if(v <= 0) v = 0; else any = true; mf[i] = v; }
+          mu[i] = (v * 255 + 0.5) | 0;
+        }
+        gl.activeTexture(gl.TEXTURE1); upload(); gl.activeTexture(gl.TEXTURE0);
+        st.dirty = any;
+      }
+      draw(now);
+    }
+    requestAnimationFrame(loop);
+  };
+  try{ new IntersectionObserver(es => { st.vis = es[es.length - 1].isIntersecting; }).observe(cv); }catch(e){}
+  draw(performance.now());
+  requestAnimationFrame(loop);
+
+  cloud = {
+    move(ix, iy){
+      const e = BRUSH * 0.5;
+      st.has = ix > t.x - e && ix < t.x + t.w + e && iy > t.y - e && iy < t.y + t.h + e;
+      if(st.has){ st.cx = ix - (t.x - CLOUD_M); st.cy = iy - (t.y - CLOUD_M); }
+    },
+    leave(){ st.has = false; },
+    poke(ix, iy){                                       // klik/tap: sapuan besar
+      if(ix >= t.x && ix <= t.x + t.w && iy >= t.y && iy <= t.y + t.h){
+        stamp(ix - (t.x - CLOUD_M), iy - (t.y - CLOUD_M), BRUSH * 1.6, FLOW);
+      }
+    }
+  };
+  return true;
+}
+
+// foto & bayangan TV berputar/bergerak dengan titik pusat yang sama dengan bingkai TV
+(() => {
+  const f = TILES.find(t => t.n === 'tvf'); if(!f) return;
+  const cx = f.x + f.w/2, cy = f.y + f.h/2;
+  ['tvp','tvs'].forEach(n => {
+    const t = TILES.find(q => q.n === n); if(!t) return;
+    tileEl[n].style.transformOrigin = ((cx - t.x)/t.w*100).toFixed(2) + '% ' + ((cy - t.y)/t.h*100).toFixed(2) + '%';
+  });
+})();
+
+/* ---------- animasi masuk saat layer terlihat di layar ---------- */
+const groupStart = {};
+function reveal(batch){
+  const now = performance.now();
+  const byG = {};
+  batch.forEach(el => { (byG[el.dataset.g] = byG[el.dataset.g] || []).push(el); });
+  Object.keys(byG).forEach(g => {
+    if(!groupStart[g]) groupStart[g] = { t: now, i0: Math.min(...byG[g].map(e => +e.dataset.i)) };
+    byG[g].forEach(el => {
+      const gs = groupStart[g];
+      const at = gs.t + (+el.dataset.i - gs.i0) * 130;
+      const delay = Math.max(40, at - now) / 1000;
+      el.style.animationDelay = delay + 's';
+      el.classList.remove('pre', 'idle');
+      if(!reduce) el.classList.add('in');
+    });
+  });
+}
+const io = new IntersectionObserver((entries) => {
+  const vis = entries.filter(e => e.isIntersecting).map(e => e.target);
+  vis.forEach(el => io.unobserve(el));
+  if(vis.length) reveal(vis);
+}, { threshold: 0.12, rootMargin: '0px 0px -3% 0px' });
+function armAll(){ Object.values(tileEl).forEach(el => io.observe(el)); }
+armAll();
+
+document.getElementById('replay').addEventListener('click', e => {
+  e.stopPropagation();
+  Object.keys(groupStart).forEach(k => delete groupStart[k]);
+  Object.values(tileEl).forEach(el => { el.classList.remove('in', 'idle'); el.classList.add('pre'); el.style.animationDelay = ''; });
+  [sky, grass].forEach(el => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(armAll, 350);
+});
+
+/* ---------- kartu, toast, salin ---------- */
+let pinned = null, current = null, toastTimer = null;
+function showToast(msg){
+  toastEl.textContent = msg; toastEl.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('on'), 2600);
+}
+function copyText(text, msg){
+  const done = () => showToast(msg || ('Disalin: ' + text));
+  const fail = () => showToast('Salin manual: ' + text);
+  try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail(); }
+  catch(e){ fail(); }
+}
+function fillCard(h){
+  const set = (sel, v) => { card.querySelector(sel).textContent = v || ''; };
+  set('.t', h.title); set('.s', h.sub); set('.m', h.meta); set('.h', h.hint);
+}
+function placeCard(el){
+  card.style.display = 'block';
+  const sr = stage.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const cw = card.offsetWidth, ch = card.offsetHeight;
+  let left = r.left - sr.left + r.width/2 - cw/2;
+  left = Math.max(6, Math.min(sr.width - cw - 6, left));
+  let top = r.top - sr.top - ch - 12;
+  if(r.top - ch - 12 < 8) top = r.bottom - sr.top + 12;
+  card.style.left = left + 'px'; card.style.top = top + 'px';
+}
+function show(h, el){
+  if(!h.title) return;
+  current = el; fillCard(h);
+  card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+  placeCard(el);
+}
+function hide(){ card.style.display = 'none'; current = null; }
+function unpin(){ if(pinned){ pinned.classList.remove('active'); pinned = null; } }
+
+/* ---------- animasi hover pada layer ---------- */
+function setHv(h, on){ (h.t || []).forEach(n => tileEl[n] && tileEl[n].classList.toggle('hv', on)); }
+
+HOTSPOTS.forEach(h => {
+  const el = document.createElement(h.href ? 'a' : (h.kind === 'zone' ? 'div' : 'button'));
+  el.className = 'hs' + (h.kind ? ' ' + h.kind : '');
+  if(el.tagName === 'BUTTON') el.type = 'button';
+  if(h.href){ el.href = h.href; if(h.newTab){ el.target = '_blank'; el.rel = 'noopener noreferrer'; } }
+  if(h.label) el.setAttribute('aria-label', h.label);
+  el.style.left = pct(h.x, IMG_W); el.style.top = pct(h.y, IMG_H);
+  el.style.width = pct(h.w, IMG_W); el.style.height = pct(h.h, IMG_H);
+
+  if(h.kind === 'glow'){
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  }
+  el.addEventListener('pointerenter', e => { if(e.pointerType === 'mouse'){ setHv(h, true); if(!pinned) show(h, el); } });
+  el.addEventListener('pointerleave', e => { if(e.pointerType === 'mouse'){ setHv(h, false); if(pinned !== el && !pinned) hide(); } });
+  el.addEventListener('focus', () => { setHv(h, true); if(!pinned) show(h, el); });
+  el.addEventListener('blur',  () => { setHv(h, false); if(pinned !== el && !pinned) hide(); });
+
+  el.addEventListener('click', e => {
+    e.stopPropagation();
+    // gerakan singkat juga untuk layar sentuh
+    setHv(h, true);
+    if(!el.matches(':hover')) setTimeout(() => setHv(h, false), 900);
+    if(h.copy) copyText(h.copy, h.toast);
+    if(h.title){
+      if(pinned === el){ unpin(); hide(); }
+      else { unpin(); pinned = el; el.classList.add('active'); show(h, el); }
+    }
+  });
+  h._el = el;
+  stage.appendChild(el);
+});
+
+document.addEventListener('click', () => { unpin(); hide(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ unpin(); hide(); } });
+window.addEventListener('resize', () => { if(current) placeCard(current); });
+
+hintBtn.addEventListener('click', e => {
+  e.stopPropagation();
+  const on = document.body.classList.toggle('show-hs');
+  hintBtn.setAttribute('aria-pressed', on);
+  hintBtn.textContent = on ? 'Sembunyikan titik interaktif' : 'Tampilkan titik interaktif';
+});
+
+/* =========================================================
+   PARALLAX — langit (jauh) dan bukit (dekat) bergeser dengan kedalaman berbeda
+   mengikuti kursor dan scroll. Saat kursor di tengah & halaman di paling atas = tampilan asli.
+   ========================================================= */
+const par = { nx:0, ny:0, cx:0, cy:0, sy:0, csy:0, run:false };
+const T0 = performance.now();
+function parFrame(now){
+  par.cx += (par.nx - par.cx) * 0.08; par.cy += (par.ny - par.cy) * 0.08; par.csy += (par.sy - par.csy) * 0.12;
+  const sc = stage.getBoundingClientRect().width / IMG_W;
+  const w = (now - T0) / 1000;
+  // idle: langit & bukit melayang pelan (di detik 0 offset = 0, jadi mulai dari tampilan asli)
+  const sx = Math.sin(w * 0.70) * 11 + Math.sin(w * 1.90) * 3.5, sy = Math.sin(w * 0.90) * 6;
+  const gx = Math.sin(w * 0.55) * 4,                              gy = Math.sin(w * 0.75) * 2.5;
+  sky.style.transform   = `translate3d(${((-par.cx * 18 + sx) * sc).toFixed(2)}px,${((-par.cy * 10.8 + sy) * sc + par.csy * 0.144).toFixed(2)}px,0)`;
+  grass.style.transform = `translate3d(${((-par.cx * 46.8 + gx) * sc).toFixed(2)}px,${((-par.cy * 16.2 + gy) * sc).toFixed(2)}px,0)`;
+  requestAnimationFrame(parFrame);
+}
+if(!reduce) requestAnimationFrame(parFrame);
+const parKick = () => {};
+function onScrollPar(){ par.sy = Math.max(0, -stage.getBoundingClientRect().top); parKick(); }
+window.addEventListener('scroll', onScrollPar, { passive:true });
+
+document.addEventListener('pointermove', e => {
+  if(reduce) return;
+  if(e.pointerType !== 'touch'){
+    par.nx = Math.max(-1, Math.min(1, e.clientX / innerWidth * 2 - 1));
+    par.ny = Math.max(-1, Math.min(1, e.clientY / innerHeight * 2 - 1));
+    parKick();
+  }
+  if(cloud){
+    const sr = stage.getBoundingClientRect(), k = IMG_W / sr.width;
+    cloud.move((e.clientX - sr.left) * k, (e.clientY - sr.top) * k);
+  }
+});
+document.addEventListener('pointerdown', e => {
+  if(!cloud) return;
+  const sr = stage.getBoundingClientRect(), k = IMG_W / sr.width;
+  cloud.poke((e.clientX - sr.left) * k, (e.clientY - sr.top) * k);
+});
+['pointerup','pointercancel'].forEach(ev => document.addEventListener(ev, e => { if(e.pointerType === 'touch' && cloud) cloud.leave(); }));
+document.documentElement.addEventListener('mouseleave', () => { if(cloud) cloud.leave(); });
+window.addEventListener('blur', () => { if(cloud) cloud.leave(); });
+
+setTimeout(() => showToast('Arahkan kursor atau ketuk bagian portofolio untuk berinteraksi'), 2600);
+</script>
+</body>
+</html>
